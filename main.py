@@ -5,12 +5,10 @@ import google.generativeai as genai
 import os, json, re
 from dotenv import load_dotenv
 
-# 1. 初始化設定
 load_dotenv()
 api_key = os.getenv("GEMINI_API_KEY")
 genai.configure(api_key=api_key)
 
-# 2. 建立模型 (使用 JSON 模式確保穩定)
 model = genai.GenerativeModel(
     'gemini-1.5-flash-latest',
     generation_config={"response_mime_type": "application/json"}
@@ -18,7 +16,6 @@ model = genai.GenerativeModel(
 
 app = FastAPI(title="AI Fitness Coach API")
 
-# 3. CORS 設定 (全開以確保網頁連線)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -26,7 +23,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 4. 資料模型
 class NaturalLanguageMeal(BaseModel):
     user_input: str
 
@@ -35,7 +31,6 @@ class CoachRequest(BaseModel):
     weight: float
     activity_level: str
 
-# 5. 防彈 JSON 解析器
 def safe_json_loads(text: str):
     try:
         match = re.search(r'\{.*\}', text, re.DOTALL)
@@ -45,7 +40,6 @@ def safe_json_loads(text: str):
         print(f"解析失敗原文：{text}")
         raise ValueError("AI 回傳格式非標準 JSON")
 
-# 6. API 路由
 @app.post("/coach/plan")
 async def get_coach_plan(req: CoachRequest):
     prompt = f"""
